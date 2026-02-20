@@ -1,0 +1,33 @@
+:root{--primary-color:#8A6E3C;--primary-hover:#755d30;--text-main:#333;--text-sub:#666;--bg:#ffffff;--bg-light:#f8f8f8;--font:'Microsoft YaHei','PingFang SC',sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:var(--font);color:var(--text-main);background:#faf6ed}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.05);padding:24px}
+.title{font-size:20px;color:var(--primary-color);text-align:center;margin:0 0 16px}
+.btn{background:var(--primary-color);color:#fff;border:none;border-radius:4px;padding:10px 16px;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--primary-hover)}
+.input{width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:4px;outline:none;transition:.2s}
+.input:focus{border-color:var(--primary-color)}
+.row{display:flex;gap:20px;align-items:center}
+.row-wrap{display:flex;gap:20px;flex-wrap:wrap}
+.actions{display:flex;gap:12px;align-items:center}
+.login-wrap{max-width:380px;margin:80px auto}
+.login-wrap .form-item{margin-bottom:18px}
+.login-wrap .btn{width:100%;margin-top:6px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.filter{display:flex;gap:12px;align-items:center}
+.table{width:100%;border-collapse:collapse;background:#fff}
+.table th,.table td{padding:10px;border-bottom:1px solid #eee;font-size:14px}
+.table th{background:var(--bg-light);color:var(--primary-color);font-weight:700;text-align:left}
+.table tr:nth-child(even){background:#faf6ed}
+.status{display:inline-block;padding:4px 8px;border-radius:4px;font-size:12px}
+.s-pending{background:#fff3e0;color:#ff9900}
+.s-done{background:#e8f5e9;color:#00cc66}
+.s-cancel{background:#f2f2f2;color:#999}
+.right{margin-left:auto}
+.hidden{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.2s}
+.modal.show{opacity:1;pointer-events:auto}
+.modal .dialog{background:#fff;border-radius:6px;min-width:280px;max-width:90vw;padding:18px}
+.dialog .title{margin:0 0 12px}
+.dialog .actions{justify-content:flex-end;margin-top:12px}

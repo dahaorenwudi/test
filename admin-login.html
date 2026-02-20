@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>正筋堂预约管理系统 - 登录</title>
+  <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="login-wrap card">
+      <h1 class="title">正筋堂预约管理系统</h1>
+      <div class="form-item">
+        <input type="text" id="loginUser" class="input" placeholder="账号（手机号）">
+      </div>
+      <div class="form-item">
+        <input type="password" id="loginPass" class="input" placeholder="密码">
+      </div>
+      <button id="btnLogin" class="btn">登录</button>
+      <p id="loginTip" style="color:#d00;margin-top:10px;"></p>
+    </div>
+  </div>
+
+  <script src="admin-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leancloud-storage@4/dist/av-min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/blueimp-md5@2/dist/md5.min.js"></script>
+  <script src="admin-script.js"></script>
+</body>
+</html>

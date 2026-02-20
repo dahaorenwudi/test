@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>正筋堂预约管理系统 - 列表</title>
+  <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1 class="title" style="margin:0;">预约列表</h1>
+      <div class="actions right">
+        <select id="statusFilter" class="input" style="width:auto;">
+          <option value="all">全部</option>
+          <option value="待处理">待处理</option>
+          <option value="已完成">已完成</option>
+          <option value="已取消">已取消</option>
+        </select>
+        <button id="btnExport" class="btn">导出数据</button>
+        <button id="btnLogout" class="btn" style="margin-left:8px;background:#bbb;">退出登录</button>
+      </div>
+    </div>
+    <div id="loading" class="card">正在加载数据...</div>
+    <div id="empty" class="card hidden">暂无相关预约数据</div>
+    <div id="listWrap" class="card hidden">
+      <table class="table" id="table">
+        <thead>
+          <tr>
+            <th>序号</th>
+            <th>客户姓名</th>
+            <th>联系电话</th>
+            <th>预约项目</th>
+            <th>预约日期</th>
+            <th>提交时间</th>
+            <th>备注</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal" id="statusModal">
+    <div class="dialog">
+      <h2 class="title">修改状态</h2>
+      <div class="row">
+        <select id="statusSelect" class="input">
+          <option value="待处理">待处理</option>
+          <option value="已完成">已完成</option>
+          <option value="已取消">已取消</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn" id="statusOk">确定</button>
+        <button class="btn" id="statusCancel" style="background:#bbb;">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="admin-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leancloud-storage@4/dist/av-min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="admin-script.js"></script>
+</body>
+</html>

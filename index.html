@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>正筋堂 - 专注中医正骨与筋络调理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 顶部导航栏 -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="logo"><img class="logo-img" data-basesrc="tupian/logo1" alt="正筋堂"></div>
+      <button class="menu-toggle" aria-label="切换菜单">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="nav-menu">
+        <a href="#home" class="nav-item active">首页</a>
+        <a href="#about" class="nav-item">关于正筋堂</a>
+        <a href="#services" class="nav-item">服务项目</a>
+        <a href="trigger_point.html" class="nav-item highlight">激痛点指南</a>
+        <a href="#reserve" class="nav-item">在线预约</a>
+        <a href="#contact" class="nav-item">联系我们</a>
+        <a href="admin-login.html" class="nav-item" target="_blank" rel="noopener">管理系统</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 首页轮播模块 -->
+  <section id="home" class="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img class="slide-img" data-basesrc="tupian/menmian3" alt="正筋堂门面实景">
+      </div>
+      <div class="carousel-item">
+        <img class="slide-img" data-basesrc="tupian/tuandui1" alt="正筋堂团队风采">
+      </div>
+      <div class="carousel-item">
+        <img class="slide-img" data-basesrc="tupian/jinmoshu1" alt="正筋堂筋膜技术">
+      </div>
+    </div>
+    <button class="carousel-control prev">&lt;</button>
+    <button class="carousel-control next">&gt;</button>
+    <div class="carousel-indicators">
+      <span class="indicator active"></span>
+      <span class="indicator"></span>
+      <span class="indicator"></span>
+    </div>
+  </section>
+
+  <!-- 门店介绍模块 -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2 class="section-title">关于正筋堂</h2>
+      <div class="about-content">
+        <p>水族陈氏正筋技法是黔南地区水族传统医药的瑰宝，以“摸籽解结、药酒散瘀、手法复筋”为核心，历经四代传承，融合西南地区民族医精髓、水族民间智慧及现代筋膜学理论，形成了一套独具民族特色的非遗技法</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 核心优势模块 -->
+  <section class="section bg-light">
+    <div class="container">
+      <h2 class="section-title">核心优势</h2>
+      <div class="advantages-grid">
+        <div class="advantage-item">
+          <div class="icon-box">👨‍⚕️</div>
+          <p>资深正骨师</p>
+        </div>
+        <div class="advantage-item">
+          <div class="icon-box">👐</div>
+          <p>纯手工调理</p>
+        </div>
+        <div class="advantage-item">
+          <div class="icon-box">🤝</div>
+          <p>一对一服务</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 服务列表模块 -->
+  <section id="services" class="section">
+    <div class="container">
+      <h2 class="section-title">服务项目</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-img" style="background-color: #eee;"></div>
+          <div class="service-info">
+            <h3 class="service-name">颈椎正骨调理</h3>
+            <p class="service-desc">针对颈椎僵硬、酸痛、头晕等问题</p>
+            <div class="service-price">128 元 / 次</div>
+            <a href="#reserve" class="btn btn-primary" onclick="prefillService('颈椎正骨调理')">立即预约</a>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-img" style="background-color: #ddd;"></div>
+          <div class="service-info">
+            <h3 class="service-name">腰椎筋络疏通</h3>
+            <p class="service-desc">缓解腰椎间盘突出、腰肌劳损</p>
+            <div class="service-price">158 元 / 次</div>
+            <a href="#reserve" class="btn btn-primary" onclick="prefillService('腰椎筋络疏通')">立即预约</a>
+          </div>
+        </div>
+        <div class="service-card">
+          <div class="service-img" style="background-color: #ccc;"></div>
+          <div class="service-info">
+            <h3 class="service-name">全身筋络放松</h3>
+            <p class="service-desc">全身经络推拿，缓解疲劳</p>
+            <div class="service-price">198 元 / 次</div>
+            <a href="#reserve" class="btn btn-primary" onclick="prefillService('全身筋络放松')">立即预约</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 在线预约模块 -->
+  <section id="reserve" class="section bg-light">
+    <div class="container">
+      <h2 class="section-title">在线预约</h2>
+      <form class="reserve-form" id="reserveForm">
+        <div class="form-group">
+          <label for="name">姓名 <span class="required">*</span></label>
+          <input type="text" id="name" required maxlength="10" placeholder="请输入您的姓名">
+        </div>
+        <div class="form-group">
+          <label for="phone">电话 <span class="required">*</span></label>
+          <input type="tel" id="phone" required pattern="^1[3-9]\d{9}$" placeholder="请输入11位手机号">
+        </div>
+        <div class="form-group">
+          <label for="service">预约项目 <span class="required">*</span></label>
+          <select id="service" required>
+            <option value="">请选择服务项目</option>
+            <option value="颈椎正骨调理">颈椎正骨调理</option>
+            <option value="腰椎筋络疏通">腰椎筋络疏通</option>
+            <option value="全身筋络放松">全身筋络放松</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="date">预约日期 <span class="required">*</span></label>
+          <input type="date" id="date" required>
+        </div>
+        <div class="form-group">
+          <label for="remark">备注</label>
+          <textarea id="remark" maxlength="100" placeholder="如有特殊需求请备注（100字以内）"></textarea>
+        </div>
+        <button type="submit" class="btn btn-submit">提交预约</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 联系方式模块 -->
+  <section id="contact" class="section">
+    <div class="container">
+      <h2 class="section-title">联系我们</h2>
+      <div class="contact-info">
+        <div class="contact-item">
+          <span class="contact-icon">📍</span>
+          <span>门店地址：XX 市 XX 区 XX 路 XX 号正筋堂养生馆</span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">📞</span>
+          <span>联系电话：<a href="tel:138XXXX8888">138XXXX8888</a></span>
+        </div>
+        <div class="contact-item">
+          <span class="contact-icon">🕒</span>
+          <span>营业时间：09:00-21:00，全年无休</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚模块 -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 正筋堂 版权所有 | 专注中医正骨、筋络调理</p>
+    </div>
+  </footer>
+
+  <script src="admin-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leancloud-storage@4/dist/av-min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

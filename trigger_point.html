@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!-- 页面基础信息：字符集、移动端视口与标题 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>激痛点精准按摩指南</title>
+<style>
+  /* 主题色与通用变量 */
+  :root{--bg:#ffffff;--text:#111;--muted:#666;--brand:#e84545;--line:#e5e5e5;--panel:#fafafa;--btn:#f2f2f2;--shadow:0 2px 8px rgba(0,0,0,.06)}
+  /* 基础重置与移动端点击高亮去除 */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  /* 全局字体与背景色 */
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);background:var(--bg)}
+  /* 页面三段式布局容器 */
+  .app{display:flex;flex-direction:column;min-height:100%}
+  /* 顶部导航条：固定在顶部，包含标题与操作按钮 */
+  .topbar{position:sticky;top:0;z-index:10;height:auto;min-height:52px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 16px;background:#f7f7f7;color:#222}
+  .title{font-weight:700;margin-right:16px}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  /* 激痛点分类过滤器 */
+  .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;width:100%}
+  .filter-btn{font-size:12px;padding:4px 10px;border-radius:12px;border:1px solid #ddd;background:#fff;cursor:pointer;transition:all .2s}
+  .filter-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  /* 通用按钮样式 */
+  .btn{border:0;background:var(--btn);color:#222;border-radius:8px;padding:8px 12px;cursor:pointer;transition:filter .12s}
+  .btn:active,.btn:hover{filter:brightness(.95)}
+  /* 主内容区：左侧模型、右侧侧栏 */
+  .layout{display:grid;grid-template-columns:2fr 1fr;gap:12px;flex:1;max-width:1200px;margin:0 auto;padding:12px}
+  /* 模型舞台容器 */
+  .stage{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;min-height:520px;display:flex;flex-direction:column}
+  .stage-head{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .hint{color:var(--muted);font-size:14px}
+  /* 可缩放的 SVG 视区容器 */
+  .viewer{flex:1;position:relative;overflow:hidden;touch-action:manipulation}
+  .svg-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  /* 右侧按摩方法侧边栏 */
+  .sidebar{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;display:flex;flex-direction:column;min-height:520px}
+  .panel-head{padding:12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+  .panel-title{font-weight:700}
+  .panel-body{padding:12px;overflow:auto;flex:1}
+  .panel-actions{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+  .footer{padding:16px 12px;color:#8a8a8a;text-align:center;font-size:12px}
+  /* 悬浮提示样式 */
+  .tooltip{position:absolute;pointer-events:none;background:#111;color:#fff;font-size:12px;padding:6px 8px;border-radius:6px;opacity:0;transform:translate(-50%,-120%);transition:opacity .12s}
+  .pill{font-size:12px;color:#222;background:#f4f4f4;border-radius:999px;padding:4px 8px}
+  /* 移动端底部抽屉（使用说明） */
+  .mask{position:fixed;inset:0;background:rgba(0,0,0,.04);display:none;align-items:flex-end}
+  .sheet{width:100%;max-height:70vh;background:#fff;border-top-left-radius:16px;border-top-right-radius:16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .hidden{display:none}
+  /* 不同区域的配色 */
+  .color-pink{fill:rgba(240,99,132,.35)}
+  .color-blue{fill:rgba(54,162,235,.35)}
+  .color-green{fill:rgba(75,192,192,.35)}
+  .region-label{font-size:12px;fill:#222}
+  /* 激痛点（红点）与选中态 */
+  .point{fill:#e84545}
+  .point.active{fill:#b71c1c}
+  /* 按摩区域边框与选中态 */
+  .region{stroke:#999;stroke-dasharray:4 4}
+  .region.active{stroke:#333}
+  /* 响应式：平板单列布局、移动端隐藏侧栏 */
+  @media (max-width:1199px){.layout{grid-template-columns:1fr}}
+  @media (max-width:767px){
+    .topbar{height:44px}
+    .layout{padding:8px}
+    .sidebar{display:none}
+    .mask{display:none}
+    .mobile-show{display:flex}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部导航栏：标题与“使用说明”按钮 -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;width:100%;justify-content:space-between">
+      <div class="title">激痛点精准按摩指南</div>
+      <div class="nav-actions">
+        <button class="btn" id="pickModelBtn">加载模型</button>
+        <button class="btn" id="helpBtn">使用说明</button>
+      </div>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <div class="filter-btn active" data-cat="all">全部</div>
+      <div class="filter-btn" data-cat="head">头颈部</div>
+      <div class="filter-btn" data-cat="shoulder">上背/肩/臂</div>
+      <div class="filter-btn" data-cat="arm">前臂/手</div>
+      <div class="filter-btn" data-cat="trunk">躯干</div>
+    </div>
+  </div>
+  <!-- 主体双列布局：左侧模型、右侧方法面板 -->
+  <div class="layout">
+    <div class="stage" id="stage">
+      <div class="stage-head">
+        <div class="hint">点击红色点位查看对应按摩区域</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="toggleSide">正面</button><!-- 切换正反面 -->
+          <button class="btn" id="resetBtn">重置模型</button><!-- 重置缩放 -->
+          <button class="btn" id="pickModelBtn">加载模型</button>
+          <input type="file" id="fileInput" accept=".glb,.gltf" style="display:none">
+        </div>
+      </div>
+      <div class="viewer" id="viewer">
+        <div class="svg-wrap">
+          <!-- 3D 模型渲染容器（替换原 SVG 人体模型） -->
+          <div id="threeContainer" style="position:absolute;inset:0;cursor:grab;background:#fff"></div>
+          <!-- 悬浮提示容器：显示点位名 -->
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+      </div>
+    </div>
+    <!-- 右侧按摩方法面板 -->
+    <div class="sidebar" id="sidePanel">
+      <div class="panel-head">
+        <div class="panel-title" id="panelTitle">按摩方法</div>
+        <button class="btn" id="closePanel">返回模型</button>
+      </div>
+      <div class="panel-body">
+        <div id="panelContent" style="line-height:1.6;color:#222"></div>
+      </div>
+      <div class="panel-actions">
+        <button class="btn" id="favBtn">收藏</button>
+        <span class="pill" id="favTip" style="display:none">已收藏</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer">© 2026 激痛点按摩指南 版权所有</div>
+</div>
+
+<!-- 使用说明：移动端底部弹出层 -->
+<div class="mask hidden" id="helpMask">
+  <div class="sheet">
+    <div class="panel-head">
+      <div class="panel-title">使用说明</div>
+      <button class="btn" id="helpClose">关闭</button>
+    </div>
+    <div class="panel-body">
+      <div style="line-height:1.7">
+        打开页面后，点击人体模型上的红色点位可显示对应按摩区域。点击高亮区域查看该部位的按摩方法。可切换正面/背面查看不同点位。鼠标或双指可缩放模型。再次点击点位可取消显示。
+      </div>
+    </div>
+  </div>
+  </div>
+<!-- Import Map: 解决 GLTFLoader 内部对 "three" 的模块解析 -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+  import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+  // 读取页面上将被频繁使用的元素引用，方便后续操作
+  const sideToggleBtn=document.getElementById('toggleSide')
+  const resetBtn=document.getElementById('resetBtn')
+  const svg=document.getElementById('modelSvg')
+  const viewport=document.getElementById('viewport')
+  const front=document.getElementById('front')
+  const back=document.getElementById('back')
+  const tooltip=document.getElementById('tooltip')
+  const sidePanel=document.getElementById('sidePanel')
+  const closePanel=document.getElementById('closePanel')
+  const panelTitle=document.getElementById('panelTitle')
+  const panelContent=document.getElementById('panelContent')
+  const favBtn=document.getElementById('favBtn')
+  const favTip=document.getElementById('favTip')
+  const helpBtn=document.getElementById('helpBtn')
+  const helpMask=document.getElementById('helpMask')
+  const helpClose=document.getElementById('helpClose')
+  const pickModelBtn=document.getElementById('pickModelBtn')
+  const fileInput=document.getElementById('fileInput')
+
+  // 当前显示的模型侧（正面/背面）与缩放参数
+  let side='front'
+  let scale=1
+  let minScale=.5
+  let maxScale=2
+  // 当前已激活显示的区域集合（支持多选）
+  let activeRegions=new Set()
+  // 触摸缩放时记录双指初始状态
+  let touchState=null
+
+  // 按摩方法字典：每个区域对应的标题与内容（可在此扩展/修改）
+  const methods={
+    neck:{title:'颈部按摩方法',html:'按摩部位：颈后侧，枕下至第七颈椎间。<br>按摩手法：拇指指腹由轻到重按压，自上而下缓慢点按；掌根小幅度顺时针揉按。<br>力度与时长：以轻微酸胀为宜，每次按压3-5秒，重复10-15次；总时长1-2分钟。<br>注意事项：避免直接压迫颈椎棘突。'},
+    shoulder:{title:'肩颈按摩方法',html:'按摩部位：上斜方肌、肩峰内侧。<br>按摩手法：拇指与食指捏拿，掌根推揉，由内向外。<br>力度与时长：中等力度，每次1-2分钟，可分区反复。'},
+    lowback:{title:'腰部按摩方法',html:'按摩部位：腰部竖脊肌两侧。<br>按摩手法：拇指点按+掌根环揉，沿肌纤维方向缓慢移动。<br>力度与时长：以温热舒适为度，每点3-5秒，循环10-15次。'},
+    trap:{title:'上背按摩方法',html:'按摩部位：肩胛骨内侧缘、菱形肌。<br>按摩手法：肘部或指关节滚动按压，配合深呼吸。<br>力度与时长：中等偏重，每次1-2分钟，避免压骨。'},
+    glute:{title:'臀部按摩方法',html:'按摩部位：臀中肌、臀小肌。<br>按摩手法：掌根按压打圈，辅以指关节点压。<br>力度与时长：中等力度，每点3-5秒，往复10-12次。'}
+  }
+
+  // 切换显示正面/背面模型
+  function updateSide(newSide){
+    if(newSide===side)return
+    side=newSide
+    if(side==='front'){
+      front.setAttribute('opacity','1');front.removeAttribute('pointer-events')
+      back.setAttribute('opacity','0');back.setAttribute('pointer-events','none')
+      sideToggleBtn.textContent='正面'
+    }else{
+      back.setAttribute('opacity','1');back.removeAttribute('pointer-events')
+      front.setAttribute('opacity','0');front.setAttribute('pointer-events','none')
+      sideToggleBtn.textContent='背面'
+    }
+  }
+
+  // 控制某个按摩区域的显示/隐藏，并同步区域标题文字的显示
+  function setRegionActive(regionId,active,labelIndex){
+    const region=document.getElementById(regionId)
+    if(!region)return
+    region.setAttribute('opacity',active?1:0)
+    if(active){region.classList.add('active');activeRegions.add(regionId)}else{region.classList.remove('active');activeRegions.delete(regionId)}
+    const labels=[...region.parentElement.querySelectorAll('.region-label')]
+    if(labels[labelIndex])labels[labelIndex].setAttribute('opacity',active?1:0)
+  }
+
+  // 根据点击的激痛点（红点）切换对应的按摩区域
+  function toggleByPoint(key){
+    if(side==='front'){
+      if(key==='neck'){const id='region-neck';setRegionActive(id,!activeRegions.has(id),0)}
+      if(key==='shoulderL'||key==='shoulderR'){const id='region-shoulder';setRegionActive(id,!activeRegions.has(id),1)}
+      if(key==='lowback'){const id='region-lowback';setRegionActive(id,!activeRegions.has(id),2)}
+    }else{
+      if(key==='trap'){const id='region-trap';setRegionActive(id,!activeRegions.has(id),0)}
+      if(key==='glute'){const id='region-glute';setRegionActive(id,!activeRegions.has(id),1)}
+    }
+  }
+
+  // 打开右侧方法面板，展示对应区域的按摩方法
+  function openMethod(key){
+    const data={
+      neck:methods.neck,
+      shoulder:methods.shoulder,
+      lowback:methods.lowback,
+      trap:methods.trap,
+      glute:methods.glute
+    }[key]
+    if(!data)return
+    panelTitle.textContent=data.title
+    panelContent.innerHTML=data.html
+    favTip.style.display='none'
+    sidePanel.style.display='flex'
+    try{history.pushState({panel:true},'','')}catch(e){}
+  }
+
+  // 关闭方法面板（移动端隐藏，桌面端保持可见）
+  function closeMethod(){
+    sidePanel.style.display=window.innerWidth<768?'none':'flex'
+    if(window.innerWidth<768){document.getElementById('helpMask').classList.add('hidden')}
+  }
+
+  // 重置模型缩放至 1:1
+  function resetView(){
+    scale=1
+    viewport.setAttribute('transform','translate(0,0) scale(1)')
+  }
+
+  // 鼠标滚轮缩放逻辑（桌面端）
+  function onWheel(e){
+    e.preventDefault()
+    const delta=e.deltaY>0?-0.1:0.1
+    const next=Math.min(maxScale,Math.max(minScale,scale+delta))
+    if(next===scale)return
+    scale=next
+    viewport.setAttribute('transform',`translate(0,0) scale(${scale})`)
+  }
+
+  // 将激痛点 key 转换为中文提示名
+  function getPointLabel(key){
+    const map={neck:'颈部激痛点',shoulderL:'肩颈激痛点',shoulderR:'肩颈激痛点',lowback:'腰部激痛点',trap:'上背激痛点',glute:'臀部激痛点'}
+    return map[key]||'激痛点'
+  }
+
+  // 显示/隐藏悬浮提示
+  function showTip(x,y,text){
+    tooltip.textContent=text
+    tooltip.style.left=x+'px'
+    tooltip.style.top=y+'px'
+    tooltip.style.opacity='1'
+  }
+  function hideTip(){tooltip.style.opacity='0'}
+
+  // 初始化点位与区域的事件绑定（点击、悬浮、长按）
+  function initPoints(){
+    const bind=(rootId)=>{
+      const root=document.getElementById(rootId)
+      root.querySelectorAll('.point').forEach(p=>{
+        p.addEventListener('mouseenter',e=>showTip(e.clientX,e.clientY,getPointLabel(p.dataset.key)))
+        p.addEventListener('mouseleave',hideTip)
+        let longPressTimer=null
+        p.addEventListener('touchstart',e=>{
+          const t=e.touches[0]
+          longPressTimer=setTimeout(()=>showTip(t.clientX,t.clientY,getPointLabel(p.dataset.key)),500)
+        },{passive:true})
+        p.addEventListener('touchend',()=>{clearTimeout(longPressTimer);hideTip()})
+        p.addEventListener('click',e=>{
+          e.stopPropagation()
+          p.classList.toggle('active')
+          toggleByPoint(p.dataset.key)
+        })
+      })
+      root.querySelectorAll('.region').forEach(r=>{
+        r.addEventListener('click',e=>{
+          e.stopPropagation()
+          const key=r.id.includes('neck')?'neck':r.id.includes('shoulder')?'shoulder':r.id.includes('lowback')?'lowback':r.id.includes('trap')?'trap':'glute'
+          openMethod(key)
+        })
+      })
+    }
+    bind('front');bind('back')
+  }
+
+  // 初始化侧边栏按钮与收藏功能
+  function initSidePanel(){
+    closePanel.addEventListener('click',()=>{closeMethod()})
+    favBtn.addEventListener('click',()=>{
+      const title=panelTitle.textContent
+      const html=panelContent.innerHTML
+      const list=JSON.parse(localStorage.getItem('fav_methods')||'[]')
+      const item={title,html,ts:Date.now()}
+      list.unshift(item)
+      localStorage.setItem('fav_methods',JSON.stringify(list.slice(0,50)))
+      favTip.style.display='inline-block'
+    })
+    if(window.innerWidth<768){sidePanel.style.display='none'}
+    window.addEventListener('popstate',()=>{closeMethod()})
+  }
+
+  // 初始化缩放（滚轮与双指捏合）
+  function initZoom(){
+    svg.addEventListener('wheel',onWheel,{passive:false})
+    svg.addEventListener('touchstart',e=>{
+      if(e.touches.length===2){
+        const [a,b]=[e.touches[0],e.touches[1]]
+        const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+        touchState={d,scale}
+      }
+    },{passive:true})
+    svg.addEventListener('touchmove',e=>{
+      if(touchState&&e.touches.length===2){
+        const [a,b]=[e.touches[0],e.touches[1]]
+        const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+        const ratio=d/touchState.d
+        scale=Math.min(maxScale,Math.max(minScale,touchState.scale*ratio))
+        viewport.setAttribute('transform',`translate(0,0) scale(${scale})`)
+      }
+    },{passive:true})
+    svg.addEventListener('touchend',()=>{touchState=null},{passive:true})
+  }
+
+  // 初始化使用说明弹层
+  function initHelp(){
+    helpBtn.addEventListener('click',()=>{helpMask.classList.remove('hidden')})
+    helpClose.addEventListener('click',()=>{helpMask.classList.add('hidden')})
+    helpMask.addEventListener('click',e=>{if(e.target===helpMask)helpMask.classList.add('hidden')})
+  }
+
+  // 初始化正面/背面切换与重置按钮
+  function initSideToggle(){
+    sideToggleBtn.addEventListener('click',()=>{
+      updateSide(side==='front'?'back':'front')
+    })
+    resetBtn.addEventListener('click',()=>{
+      resetView()
+    })
+  }
+
+  // ========== 3D 模型相关 ==========
+  // 场景对象、相机、渲染器与模型分组
+  let scene,camera,renderer,modelGroup
+  // 光线投射用于拾取点击的触发点
+  const raycaster=new THREE.Raycaster()
+  const pointer=new THREE.Vector2()
+  const markers=[]            // 可见的小红点 Mesh
+  const markerPicks=[]        // 更大的不可见拾取球（移动端 5mm 点击区域）
+  const selected=new Set()    // 已选择点集合
+  let isDragging=false
+  let startX=0,startY=0
+  let touchInfo=null
+  // 像素转角度：15°/厘米；1 厘米≈38 像素（96DPI 下约 37.8px）
+  const PX_PER_CM=38
+  const RAD_PER_PX=(15*Math.PI/180)/PX_PER_CM
+  // 3D 中“3mm”与“5mm”的近似映射（相对模型包围盒尺寸的比例）
+  let markerRadius=0.01       // 约等于直径“3mm”的一半（示意）
+  let pickRadius=0.016        // 约等于直径“5mm”的一半（示意）
+
+  // ========== 激痛点数据结构与初始化 ==========
+  // 严格依据《激痛点手册》分类，坐标为归一化相对位置（需根据实际模型微调）
+  const triggerPointsData = {
+    head: [
+      { id: 'trap', name: '斜方肌', pos: [0.15, 0.28, 0.05], method: 'upper_trap' },
+      { id: 'scm', name: '胸锁乳突肌', pos: [0.08, 0.32, 0.08], method: 'scm' },
+      { id: 'masseter', name: '咬肌', pos: [0.06, 0.38, 0.12], method: 'masseter' },
+      { id: 'temporalis', name: '颞肌', pos: [0.08, 0.45, 0.1], method: 'temporalis' },
+      { id: 'splenius', name: '头夹肌', pos: [0, 0.35, -0.05], method: 'splenius' },
+      { id: 'suboccipital', name: '枕下肌群', pos: [0, 0.38, -0.06], method: 'suboccipital' }
+    ],
+    shoulder: [
+      { id: 'levator', name: '肩胛提肌', pos: [0.12, 0.25, -0.05], method: 'levator' },
+      { id: 'supraspinatus', name: '冈上肌', pos: [0.18, 0.22, -0.04], method: 'supraspinatus' },
+      { id: 'infraspinatus', name: '冈下肌', pos: [0.16, 0.18, -0.08], method: 'infraspinatus' },
+      { id: 'latissimus', name: '背阔肌', pos: [0.2, 0.05, -0.1], method: 'latissimus' },
+      { id: 'rhomboid', name: '菱形肌', pos: [0.08, 0.15, -0.08], method: 'rhomboid' },
+      { id: 'deltoid', name: '三角肌', pos: [0.25, 0.2, 0.05], method: 'deltoid' },
+      { id: 'triceps', name: '肱三头肌', pos: [0.28, 0.1, -0.05], method: 'triceps' }
+    ],
+    arm: [
+      { id: 'extensors', name: '手伸肌群', pos: [0.35, 0, 0.1], method: 'extensors' },
+      { id: 'brachioradialis', name: '肱桡肌', pos: [0.32, 0.05, 0.12], method: 'brachioradialis' },
+      { id: 'thenar', name: '拇指肌群', pos: [0.45, -0.2, 0.15], method: 'thenar' }
+    ],
+    trunk: [
+      { id: 'pec_major', name: '胸大肌', pos: [0.15, 0.15, 0.15], method: 'pec_major' },
+      { id: 'pec_minor', name: '胸小肌', pos: [0.18, 0.18, 0.12], method: 'pec_minor' },
+      { id: 'serratus', name: '前锯肌', pos: [0.22, 0.05, 0.1], method: 'serratus' },
+      { id: 'erector', name: '竖脊肌', pos: [0.05, -0.1, -0.08], method: 'erector' },
+      { id: 'ql', name: '腰方肌', pos: [0.1, -0.2, -0.08], method: 'ql' }
+    ]
+  };
+
+  // 标准化松解方法文本库（依据手册）
+  const releaseMethods = {
+    upper_trap: {
+      title: '斜方肌激痛点松解',
+      html: `
+        <strong>松解部位：</strong>肩颈交界处，斜方肌上缘中间区域。<br>
+        <strong>核心手法（缺血性压迫）：</strong><br>
+        1. 用对侧手的拇指和食指捏住肌肉，寻找最痛的点。<br>
+        2. 持续捏紧或向下按压，力度以产生“舒适痛感”（7/10）为宜。<br>
+        3. 保持30-60秒，直到痛感明显减轻。<br>
+        <strong>拉伸辅助：</strong>坐姿，手抓椅子边缘固定肩膀，头向对侧侧屈，保持30秒。<br>
+        <strong>注意事项：</strong>避免过度按压颈椎骨骼。
+      `
+    },
+    scm: {
+      title: '胸锁乳突肌松解',
+      html: `
+        <strong>松解部位：</strong>耳后至锁骨的条状肌肉。<br>
+        <strong>核心手法（捏拿法）：</strong><br>
+        1. 头部微转向对侧，用拇指和食指将肌肉从颈部提起。<br>
+        2. 沿肌肉全长寻找硬结，轻轻捏揉。<br>
+        3. 每个点保持10-15秒，避免压迫颈动脉（如感到搏动请移开）。<br>
+        <strong>注意事项：</strong>如下方有脉搏跳动，请勿按压；出现头晕请立即停止。
+      `
+    },
+    masseter: {
+      title: '咬肌松解',
+      html: `
+        <strong>松解部位：</strong>下颌角上方，咬牙时隆起的肌肉。<br>
+        <strong>核心手法：</strong><br>
+        1. 微张口，用指关节按压脸颊下方的硬结。<br>
+        2. 垂直肌肉纤维方向（前后方向）缓慢拨动。<br>
+        3. 保持按压30秒，配合缓慢张闭口动作。<br>
+        <strong>注意事项：</strong>避免过度用力导致面部淤青。
+      `
+    },
+    levator: {
+      title: '肩胛提肌松解',
+      html: `
+        <strong>松解部位：</strong>颈侧至肩胛骨内上角。<br>
+        <strong>核心手法（工具辅助）：</strong><br>
+        1. 使用按摩球，靠墙顶在肩胛骨内上角凹陷处。<br>
+        2. 身体重心后压，寻找酸痛点，保持30-60秒。<br>
+        3. 配合头部向对侧转动并低头（闻腋窝动作）。<br>
+        <strong>注意事项：</strong>避开颈椎骨骼突起处。
+      `
+    },
+    supraspinatus: {
+      title: '冈上肌松解',
+      html: `
+        <strong>松解部位：</strong>肩胛骨上方的凹陷处。<br>
+        <strong>核心手法：</strong><br>
+        1. 用对侧手中指或按摩工具按压肩胛冈上方的肌肉。<br>
+        2. 持续按压30-45秒，同时患侧手臂做轻微外展动作。<br>
+        <strong>注意事项：</strong>此处肌肉较深，需渗透性按压。
+      `
+    },
+    infraspinatus: {
+      title: '冈下肌松解',
+      html: `
+        <strong>松解部位：</strong>肩胛骨下方的大片肌肉区域。<br>
+        <strong>核心手法：</strong><br>
+        1. 仰卧或靠墙，将网球放在肩胛骨下方。<br>
+        2. 缓慢滚动寻找痛点，重点在肩胛骨外侧缘。<br>
+        3. 找到痛点后静止按压30-90秒。<br>
+        <strong>注意事项：</strong>手臂交叉抱胸可暴露更多肌肉区域。
+      `
+    },
+    pec_major: {
+      title: '胸大肌松解',
+      html: `
+        <strong>松解部位：</strong>锁骨下方至腋窝前的胸部肌肉。<br>
+        <strong>核心手法（捏拿/按压）：</strong><br>
+        1. 捏住腋窝前的胸大肌肌束，寻找痛点。<br>
+        2. 或用按摩球靠墙按压锁骨下方区域。<br>
+        3. 保持30秒，配合手臂上举动作拉伸。<br>
+        <strong>注意事项：</strong>女性请避开乳腺组织，仅操作肌肉区域。
+      `
+    },
+    ql: {
+      title: '腰方肌松解',
+      html: `
+        <strong>松解部位：</strong>腰椎两侧，肋骨与骨盆之间。<br>
+        <strong>核心手法：</strong><br>
+        1. 侧卧，将网球置于腰侧肌肉（非脊柱骨上）。<br>
+        2. 利用体重缓慢下压，寻找深层痛点。<br>
+        3. 保持30-60秒，配合深呼吸。<br>
+        <strong>注意事项：</strong>肾脏区域，动作需轻柔，如有不适立即停止。
+      `
+    },
+    // ... 其他通用方法模板
+    default: {
+      title: '激痛点通用松解',
+      html: `
+        <strong>核心手法（缺血性压迫）：</strong><br>
+        1. 拇指指腹按压，力度由轻到重，至有酸胀感。<br>
+        2. 保持30-60秒后缓慢放松。<br>
+        3. 重复3-5次，配合局部热敷效果更佳。<br>
+        <strong>注意事项：</strong>避免按压骨骼附着处；饭后1小时内不松解腹部。
+      `
+    }
+  };
+
+  // 补全其他未详细列出的肌肉对应默认方法或根据名称动态生成
+  function getMethod(key, name) {
+    if (releaseMethods[key]) return releaseMethods[key];
+    // 动态生成通用模板
+    return {
+      title: name + '松解',
+      html: `
+        <strong>松解部位：</strong>${name}肌腹中心区域。<br>
+        <strong>核心手法（缺血性压迫）：</strong><br>
+        1. 在${name}区域寻找最敏感痛点。<br>
+        2. 拇指指腹持续按压，力度由轻到重（7/10）。<br>
+        3. 保持30-60秒，直到肌肉放松。<br>
+        <strong>注意事项：</strong>避免直接按压骨骼；如出现麻木感请调整位置。
+      `
+    };
+  }
+
+  // ========== 原有逻辑修改与适配 ==========
+  
+  // 3D 坐标转换辅助：在控制台输出点击位置，方便调试点位
+  function logClickPosition(event, container) {
+    if(!modelGroup) return;
+    const rect = container.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(new THREE.Vector2(x, y), camera);
+    const intersects = raycaster.intersectObject(modelGroup, true);
+    if(intersects.length > 0) {
+      // 获取相对于模型中心的坐标
+      const p = intersects[0].point.clone().sub(modelGroup.position).divide(modelGroup.scale);
+      console.log(`点击坐标: [${p.x.toFixed(3)}, ${p.y.toFixed(3)}, ${p.z.toFixed(3)}]`);
+    }
+  }
+
+  // 加载 GLB 模型：优先 human.glb，其次 model.glb
+  function loadModel(){
+    if(location.protocol==='file:'){
+      showModelHint('检测到以文件方式打开。请点击上方“加载模型”，选择 human.glb 进行预览。建议使用本地服务器获得最佳体验。')
+      return
+    }
+    const loader=new GLTFLoader()
+    const params=new URLSearchParams(location.search)
+    const userModel=params.get('model')
+    const candidates=[]
+    if(userModel)candidates.push(userModel)
+    candidates.push('human.glb','model.glb')
+    function tryLoad(i){
+      if(i>=candidates.length){
+        console.warn('未找到 GLB 模型，请将 glb 放在同目录并命名为 human.glb 或 model.glb，或使用 ?model=文件名.glb')
+        showModelHint('未找到 3D 模型。请将 GLB 放在与页面同目录，命名为 human.glb（或添加 ?model=文件名.glb），然后刷新页面。')
+        return
+      }
+      loader.load(candidates[i],gltf=>{
+        modelGroup=new THREE.Group()
+        modelGroup.add(gltf.scene)
+        scene.add(modelGroup)
+        centerAndScaleModel(gltf.scene)
+        addTriggerPoints(gltf.scene)
+      },undefined,()=>tryLoad(i+1))
+    }
+    tryLoad(0)
+  }
+
+  // 模型居中并记录合适的 marker 比例
+  function centerAndScaleModel(root){
+    const box=new THREE.Box3().setFromObject(root)
+    const size=new THREE.Vector3(); box.getSize(size)
+    const center=new THREE.Vector3(); box.getCenter(center)
+    // 将模型平移至世界原点附近，便于旋转与缩放不偏移
+    root.position.sub(center)
+    // 根据模型尺寸动态设置“3mm/5mm”的相对半径（对不同模型保持相对视觉一致）
+    const diag=size.length()
+    markerRadius=diag*0.006   // 调整为更明显的点大小
+    pickRadius=diag*0.01
+  }
+
+  // 添加激痛点：根据新数据结构
+  function addTriggerPoints(root){
+    const box=new THREE.Box3().setFromObject(root)
+    const size=new THREE.Vector3(); box.getSize(size)
+    // 根据模型尺寸调整相对位置
+    const rel=(x,y,z)=>new THREE.Vector3(x*size.x, y*size.y, z*size.z)
+
+    Object.keys(triggerPointsData).forEach(cat=>{
+      const points = triggerPointsData[cat];
+      points.forEach(p=>{
+        const position = rel(p.pos[0], p.pos[1], p.pos[2]);
+        addMarker(p.name, position, cat, p.method);
+      });
+    });
+  }
+
+  // 创建可见红点与不可见拾取球（扩大触摸点击区域）
+  function addMarker(name,position,category,methodKey){
+    const geo=new THREE.SphereGeometry(markerRadius,16,16)
+    const mat=new THREE.MeshBasicMaterial({color:0xE84545})
+    const mesh=new THREE.Mesh(geo,mat)
+    mesh.position.copy(position)
+    mesh.userData={name, category, methodKey, selected:false}
+    modelGroup.add(mesh)
+    markers.push(mesh)
+    // 拾取球（不可见），用于移动端 5mm 点击扩大
+    const pickGeo=new THREE.SphereGeometry(pickRadius,8,8)
+    const pickMat=new THREE.MeshBasicMaterial({visible:false})
+    const pick=new THREE.Mesh(pickGeo,pickMat)
+    pick.position.copy(position)
+    pick.userData={ref:mesh}
+    modelGroup.add(pick)
+    markerPicks.push(pick)
+  }
+
+  // 分类过滤逻辑
+  function filterPoints(category){
+    markers.forEach(m=>{
+      const visible = (category==='all' || m.userData.category===category);
+      m.visible = visible;
+      // 同时也隐藏拾取球，避免误触不可见点
+      const pick = markerPicks.find(p=>p.userData.ref===m);
+      if(pick) pick.visible = false; // 拾取球本身就是不可见的，但这里我们需要确保它不参与射线检测（虽然 visible=false 不影响 raycaster，但我们可以在逻辑里过滤）
+    });
+    // 更新射线检测列表：只检测可见的 markers 对应的拾取球
+    // 在 handlePick 中我们是检测 markerPicks，所以这里不需要特别处理 visible，但在 raycaster 中可以过滤
+  }
+
+  // 初始化分类按钮事件
+  function initFilters(){
+    const btns = document.querySelectorAll('.filter-btn');
+    btns.forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        btns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        filterPoints(btn.dataset.cat);
+      });
+    });
+  }
+
+  // 初始化 Three.js 场景
+  function init3D(){
+    const container=document.getElementById('threeContainer')
+    scene=new THREE.Scene()
+    scene.background=new THREE.Color(0xffffff)
+    camera=new THREE.PerspectiveCamera(45,container.clientWidth/container.clientHeight,0.1,1000)
+    camera.position.set(0,0,2.4) // 拉远一些便于整体观察
+    const amb=new THREE.AmbientLight(0xffffff,1.0); scene.add(amb)
+    renderer=new THREE.WebGLRenderer({antialias:true})
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2))
+    renderer.setSize(container.clientWidth,container.clientHeight)
+    container.appendChild(renderer.domElement)
+
+    loadModel()
+    bind3DEvents(container)
+    animate()
+    window.addEventListener('resize',()=>onResize(container))
+  }
+
+  function onResize(container){
+    camera.aspect=container.clientWidth/container.clientHeight
+    camera.updateProjectionMatrix()
+    renderer.setSize(container.clientWidth,container.clientHeight)
+  }
+
+  // 动画循环：渲染场景
+  function animate(){
+    requestAnimationFrame(animate)
+    renderer.render(scene,camera)
+  }
+
+  function showModelHint(text){
+    const container=document.getElementById('threeContainer')
+    let el=document.getElementById('threeError')
+    if(!el){
+      el=document.createElement('div')
+      el.id='threeError'
+      el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#666;font-size:14px;background:#fff;padding:12px 16px;border:1px solid #e5e5e5;border-radius:8px;'
+      container.appendChild(el)
+    }
+    el.textContent=text
+  }
+
+  function clearCurrentModel(){
+    if(!modelGroup)return
+    markers.splice(0,markers.length)
+    markerPicks.splice(0,markerPicks.length)
+    selected.clear()
+    scene.remove(modelGroup)
+    modelGroup.traverse(obj=>{
+      if(obj.geometry && obj.geometry.dispose) obj.geometry.dispose()
+      if(obj.material){
+        if(Array.isArray(obj.material)) obj.material.forEach(m=>m.dispose && m.dispose())
+        else if(obj.material.dispose) obj.material.dispose()
+      }
+    })
+    modelGroup=null
+  }
+
+  function bindLocalPicker(){
+    pickModelBtn.addEventListener('click',()=>fileInput.click())
+    fileInput.addEventListener('change',async (e)=>{
+      const f=e.target.files && e.target.files[0]
+      if(!f)return
+      try{
+        const buf=await f.arrayBuffer()
+        const loader=new GLTFLoader()
+        loader.parse(buf,'',gltf=>{
+          clearCurrentModel()
+          modelGroup=new THREE.Group()
+          modelGroup.add(gltf.scene)
+          scene.add(modelGroup)
+          centerAndScaleModel(gltf.scene)
+          addTriggerPoints(gltf.scene)
+          showModelHint('')
+        },err=>{
+          console.error(err)
+          showModelHint('模型解析失败，请确认选择的是 .glb 文件')
+        })
+      }catch(ex){
+        console.error(ex)
+        showModelHint('读取文件失败')
+      }finally{
+        e.target.value=''
+      }
+    })
+  }
+  // 绑定鼠标/触摸事件：旋转、缩放与拾取
+  function bind3DEvents(container){
+    // 旋转（鼠标按下拖拽）
+    container.addEventListener('mousedown',e=>{
+      isDragging=true; startX=e.clientX; startY=e.clientY; container.style.cursor='grabbing'
+    })
+    window.addEventListener('mouseup',()=>{isDragging=false; container.style.cursor='grab'})
+    window.addEventListener('mousemove',e=>{
+      if(!isDragging || !modelGroup) return
+      const dx=e.clientX-startX, dy=e.clientY-startY
+      startX=e.clientX; startY=e.clientY
+      // 水平拖动→绕 Y 轴旋转；垂直拖动→绕 X 轴旋转；按住 Shift →绕 Z 轴旋转
+      if(e.shiftKey){ modelGroup.rotation.z += dx*RAD_PER_PX }
+      else{
+        modelGroup.rotation.y += dx*RAD_PER_PX
+        modelGroup.rotation.x += dy*RAD_PER_PX
+      }
+    })
+    // 缩放（滚轮）
+    container.addEventListener('wheel',e=>{
+      if(!modelGroup)return
+      e.preventDefault()
+      const delta = e.deltaY>0? -0.1 : 0.1
+      const next = THREE.MathUtils.clamp(modelGroup.scale.x+delta,0.5,2)
+      modelGroup.scale.set(next,next,next)
+    },{passive:false})
+    // 触摸（双指捏合缩放、单指旋转）
+    container.addEventListener('touchstart',e=>{
+      if(e.touches.length===1){
+        touchInfo={type:'rotate',x:e.touches[0].clientX,y:e.touches[0].clientY}
+      }else if(e.touches.length===2){
+        const [a,b]=[e.touches[0],e.touches[1]]
+        const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+        touchInfo={type:'pinch',d,scale:modelGroup?modelGroup.scale.x:1}
+      }
+    },{passive:true})
+    container.addEventListener('touchmove',e=>{
+      if(!touchInfo||!modelGroup)return
+      if(touchInfo.type==='rotate'&&e.touches.length===1){
+        const t=e.touches[0]
+        const dx=t.clientX-touchInfo.x, dy=t.clientY-touchInfo.y
+        touchInfo.x=t.clientX; touchInfo.y=t.clientY
+        modelGroup.rotation.y += dx*RAD_PER_PX
+        modelGroup.rotation.x += dy*RAD_PER_PX
+      }else if(touchInfo.type==='pinch'&&e.touches.length===2){
+        const [a,b]=[e.touches[0],e.touches[1]]
+        const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+        const ratio=d/touchInfo.d
+        const next=THREE.MathUtils.clamp(touchInfo.scale*ratio,0.5,2)
+        modelGroup.scale.set(next,next,next)
+      }
+    },{passive:true})
+    container.addEventListener('touchend',()=>{touchInfo=null},{passive:true})
+
+    // 指针移动用于悬浮提示与拾取
+    container.addEventListener('mousemove',e=>{
+      setPointerFromEvent(container,e)
+      updateHoverTooltip(e.clientX,e.clientY,true)
+    })
+    // 点击选择/取消选择
+    container.addEventListener('click',e=>{
+      setPointerFromEvent(container,e)
+      handlePick(true)
+      // 调试用：输出点击位置坐标
+      logClickPosition(e, container);
+    })
+    // 触摸点击（扩大拾取区域）
+    container.addEventListener('touchend',e=>{
+      if(e.changedTouches && e.changedTouches[0]){
+        const rect=container.getBoundingClientRect()
+        const t=e.changedTouches[0]
+        pointer.x=((t.clientX-rect.left)/rect.width)*2-1
+        pointer.y=-((t.clientY-rect.top)/rect.height)*2+1
+        handlePick(false) // 使用扩大拾取
+        updateHoverTooltip(t.clientX,t.clientY,false)
+      }
+    })
+  }
+
+  function setPointerFromEvent(container,e){
+    const rect=container.getBoundingClientRect()
+    pointer.x = ((e.clientX-rect.left)/rect.width)*2 - 1
+    pointer.y = -((e.clientY-rect.top)/rect.height)*2 + 1
+  }
+
+  // 根据当前指针更新 tooltip
+  function updateHoverTooltip(clientX,clientY,mouse){
+    if(!camera||!modelGroup)return
+    raycaster.setFromCamera(pointer,camera)
+    const intersects = raycaster.intersectObjects(mouse?markers:markerPicks,true)
+    if(intersects.length>0){
+      const obj = intersects[0].object
+      const ref = obj.userData.ref || obj
+      tooltip.textContent = ref.userData.name || 'Trigger Point'
+      tooltip.style.left = clientX+'px'
+      tooltip.style.top = clientY+'px'
+      tooltip.style.opacity = '1'
+    }else{
+      tooltip.style.opacity='0'
+    }
+  }
+
+  // 点击拾取：切换选中态（加深颜色+直径增加约 1mm）
+  function handlePick(mouse){
+    if(!camera||!modelGroup)return
+    raycaster.setFromCamera(pointer,camera)
+    
+    // 过滤掉不可见的点（基于分类）
+    const activePicks = markerPicks.filter(p => p.userData.ref.visible);
+    
+    const intersects = raycaster.intersectObjects(mouse?markers.filter(m=>m.visible):activePicks,true)
+    if(intersects.length>0){
+      const obj = intersects[0].object
+      const target = obj.userData.ref || obj
+      
+      // 取消其他所有点的选中状态
+      selected.forEach(s => {
+        if(s !== target) {
+          s.material.color.set(0xE84545)
+          s.scale.set(1,1,1)
+          selected.delete(s)
+        }
+      });
+
+      const isSel = selected.has(target)
+      if(isSel){
+        selected.delete(target)
+        target.material.color.set(0xE84545)
+        target.scale.set(1,1,1)
+        closeMethod(); // 取消选中时关闭面板
+      }else{
+        selected.add(target)
+        target.material.color.set(0xB71C1C)
+        target.scale.set(1.33,1.33,1.33) // 直径大约 +1mm 的视觉增强
+        // 打开对应的方法面板
+        openReleaseMethod(target.userData.methodKey, target.userData.name);
+      }
+    }
+  }
+
+  // 打开松解方法面板（使用新数据源）
+  function openReleaseMethod(methodKey, name){
+    const data = getMethod(methodKey, name);
+    panelTitle.textContent = data.title;
+    panelContent.innerHTML = data.html;
+    favTip.style.display = 'none';
+    sidePanel.style.display = 'flex';
+    try{history.pushState({panel:true},'','')}catch(e){}
+  }
+
+  // ========== 页面初始化入口：仅启用 3D 交互 ==========
+  function init(){
+    init3D();
+    initFilters();
+    bindLocalPicker();
+  }
+
+  // 等待文档准备完成后执行初始化
+  document.addEventListener('DOMContentLoaded',()=>{init()})
+</script>
+</body>
+</html>
